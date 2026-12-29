@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# LAFT privacy hygiene pre-commit hook.
+# Blocks personal mailbox addresses (consumer mail providers) and common secret
+# patterns in the staged diff, and requires a GitHub noreply identity.
+set -euo pipefail
+
+PERSONAL_DOMAINS='gmail|googlemail|hotmail|outlook|live|msn|yahoo|ymail|icloud|me|mac|aol|proton|protonmail|pm|gmx|mail|yandex|zoho|fastmail|tutanota|tuta|hey'
+PERSONAL_MAIL="[A-Za-z0-9._%+-]+@(${PERSONAL_DOMAINS})\.[A-Za-z]{2,}"
+SECRETS='sk-(ant-|proj-)?[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,}'
+
+if git diff --cached --no-color | grep -iEq "(${PERSONAL_MAIL}|${SECRETS})"; then
+  echo "BLOCKED: personal email address or secret pattern detected in staged diff."
+  exit 1
+fi
+
+for ident in GIT_AUTHOR_IDENT GIT_COMMITTER_IDENT; do
+  email="$(git var "$ident" | sed -E 's/^.*<([^>]*)>.*$/\1/')"
+  if ! printf '%s' "$email" | grep -qiE '^[A-Za-z0-9._+-]+@users\.noreply\.github\.com$'; then
+    echo "BLOCKED: $ident must be a GitHub noreply address (users.noreply.github.com)."
+    exit 1
+  fi
+done
