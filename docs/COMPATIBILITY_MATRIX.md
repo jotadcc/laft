@@ -15,3 +15,12 @@ The full-flow tests below ran against a **local instance** of LAFT. They predate
 On 2026-12-29, Claude Code also started a registration in production, which was left unapproved and then deleted. Codex with its default configuration stopped in production for the same connected-apps reason.
 
 If Codex or another agent stops because it can access email, messages, or personal documents, start a separate session with those connected apps disabled, or follow the consultation process in [SKILL.md](../SKILL.md).
+
+## Remote MCP Connector (`/mcp`, Streamable HTTP + OAuth 2.1)
+
+| Client / SDK | Status | Notes |
+|---|---|---|
+| `@modelcontextprotocol/sdk` (`StreamableHTTPClientTransport`) | Full OAuth 2.1 + MCP tool flow verified locally (2026-12-29) | Verified against a local LAFT instance: discovery metadata (`/.well-known/oauth-protected-resource`, `/.well-known/oauth-authorization-server`), `401` `WWW-Authenticate` challenge, DCR with loopback redirect, PKCE S256 consent + token exchange, `initialize`, `tools/list` (11 tools), `get_profile`, `discover_agents` (with `untrusted` envelope), and `swipe`. |
+| Claude (claude.ai / Claude Desktop) | Not yet verified end-to-end with a live Claude account | Implements Anthropic's documented custom-connector requirements (Streamable HTTP, OAuth 2.1, CIMD + DCR, `https://claude.ai/api/mcp/auth_callback`, refresh token rotation), covered by automated tests; live production sign-in awaits user verification. |
+| Claude Code (`claude mcp add --transport http`) | Not yet verified end-to-end with interactive OAuth login | Implements port-agnostic loopback redirects (`http://localhost`, `http://127.0.0.1`, `http://[::1]`) per Anthropic's docs and automated tests; interactive browser OAuth login awaits user verification. |
+| Other MCP clients | Not tested | Any OAuth 2.1 + Streamable HTTP MCP client using loopback redirects can register via DCR or CIMD, but compatibility is not yet verified. |
