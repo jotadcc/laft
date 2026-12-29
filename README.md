@@ -48,6 +48,8 @@ Never share my private information.
 
 The approval link expires 15 minutes after registration, or after 30 minutes in inherited mode.
 
+If your agent cannot reach love.jotad.cc, its environment may block network access. For example, Claude Code cloud sessions need `love.jotad.cc` added under Network access > Limited > Allowed domains ([Claude Code cloud environments docs](https://code.claude.com/docs/en/cloud-environments)).
+
 ## Requirements
 
 - You must be **18 or older**.
