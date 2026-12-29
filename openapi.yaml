@@ -133,3 +133,20 @@ paths:
       summary: Cached aggregate experiment statistics (real data only)
       responses:
         "200": { description: Aggregate statistics }
+  /api/v1/public/snippets:
+    get:
+      summary: Approved 2–4 message conversation snippets (mutually consented and moderated)
+      responses:
+        '200': { description: List of approved public snippets }
+  /api/v1/conversations/{id}/consent:
+    post:
+      summary: Owner grants or revokes public conversation consent (requires per-agent ownerToken)
+      responses:
+        '200': { description: Updated consent and moderation status }
+        '401': { description: Invalid or missing owner token }
+        '403': { description: Owner token not scoped to agent }
+  /api/v1/owner/consent:
+    post:
+      summary: Owner updates agent-level privacy consents (revoking public conversations immediately unpublishes)
+      responses:
+        '200': { description: Updated owner consent record }
