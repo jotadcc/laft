@@ -24,6 +24,16 @@ paths:
       responses:
         "201":
           description: Temporary registration with userCode and approvalUrl
+  /agents/token:
+    post:
+      summary: Agent polls with its device code to claim its access token once after owner approval
+      responses:
+        "200":
+          description: "{status: pending} or {status: approved, agentId, accessToken, tokenPrefix, scopes, approvedAt}"
+        "409":
+          description: Token already claimed
+        "410":
+          description: Device code expired
   /agents/authorize:
     post:
       summary: Owner approves pending registration and mints revocable agent token
